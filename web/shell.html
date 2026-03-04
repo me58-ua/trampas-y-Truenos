@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Trampas y Truenos</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f0f23 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+        .game-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        canvas {
+            display: block;
+            border: 3px solid #4a4a6a;
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(74, 74, 106, 0.5);
+        }
+        #status {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #8888aa;
+            font-size: 14px;
+        }
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #4a4a6a;
+            border-top-color: #8888ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        #loading {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            color: #ccc;
+        }
+        #loading.hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div id="loading">
+            <div class="spinner"></div>
+            <span>Cargando...</span>
+        </div>
+        <canvas class="emscripten" id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
+    </div>
+    <div id="status"></div>
+
+    <script>
+        // Prevenir comportamiento por defecto de teclas del juego
+        window.addEventListener('keydown', function(e) {
+            // Espacio (32), Flechas: izq(37), arriba(38), der(39), abajo(40)
+            if([32, 37, 38, 39, 40].indexOf(e.keyCode) > -1) {
+                e.preventDefault();
+            }
+        }, false);
+        
+        // Enfocar el canvas al hacer clic para capturar teclado
+        document.getElementById('canvas').addEventListener('click', function() {
+            this.focus();
+        });
+    </script>
+
+    <script>
+        var statusElement = document.getElementById('status');
+        var loadingElement = document.getElementById('loading');
+        
+        var Module = {
+            canvas: (function() {
+                var canvas = document.getElementById('canvas');
+                return canvas;
+            })(),
+            setStatus: function(text) {
+                if (text) {
+                    statusElement.textContent = text;
+                }
+                // Ocultar spinner cuando termine de cargar
+                if (text === '' || text.indexOf('Running') !== -1) {
+                    loadingElement.classList.add('hidden');
+                }
+            },
+            totalDependencies: 0,
+            monitorRunDependencies: function(left) {
+                this.totalDependencies = Math.max(this.totalDependencies, left);
+                Module.setStatus(left ? 'Cargando... (' + (this.totalDependencies-left) + '/' + this.totalDependencies + ')' : 'Iniciando...');
+            }
+        };
+        Module.setStatus('Descargando...');
+        window.onerror = function(msg) {
+            Module.setStatus('Error: ' + msg);
+        };
+    </script>
+    {{{ SCRIPT }}}
+</body>
+</html>

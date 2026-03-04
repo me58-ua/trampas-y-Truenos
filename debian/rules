@@ -1,0 +1,37 @@
+#!/usr/bin/make -f
+# debian/rules para trampastruenos
+# Script de construcción del paquete Debian
+
+# Configuración de debhelper
+export DH_VERBOSE = 1
+
+# Configuración de compilación
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+export DEB_CFLAGS_MAINT_APPEND  = -Wall -Wextra
+export DEB_LDFLAGS_MAINT_APPEND = -Wl,--as-needed
+
+# Desactivar ccache durante empaquetado (para reproducibilidad)
+export USE_CCACHE = 0
+
+%:
+	dh $@
+
+# Sobrescribir fase de compilación
+override_dh_auto_build:
+	$(MAKE) all
+
+# Sobrescribir fase de instalación para usar DESTDIR
+override_dh_auto_install:
+	$(MAKE) install DESTDIR=$(CURDIR)/debian/trampastruenos PREFIX=/usr APP_NAME=trampastruenos
+
+# Desactivar tests automáticos (juego gráfico requiere display)
+override_dh_auto_test:
+	@echo "⚠️  Skipping tests: graphical game requires display server"
+
+# Sobrescribir limpieza - NO ejecutar dh_auto_clean que causa problemas
+override_dh_auto_clean:
+	rm -rf obj/ build/
+	rm -rf $(CURDIR)/debian/trampastruenos
+	rm -f $(CURDIR)/debian/*.debhelper
+	rm -f $(CURDIR)/debian/*.substvars
+	rm -rf $(CURDIR)/debian/.debhelper/

@@ -1,0 +1,59 @@
+trampastruenos (1.2.0-1) noble; urgency=medium
+
+  * Release Hito final: publicación del juego
+
+  * Añadida internacionalización con gettext
+  * Añadida suite de tests con Boost.Test (48 tests)
+  * Soporte para compilación web con Emscripten
+  * Corregidos conflictos Windows API/Raylib en tests
+ -- Juan Gutierrez <jcgc22@alu.ua.es>  Sun, 12 Jan 2026 21:56:00 +0100
+ 
+ 
+  * Release Hito 2: Distribución del juego
+  
+  [ Entregable 1: Makefiles y ccache ]
+  * Makefile genérico multi-directorio con detección automática de fuentes
+  * Soporte para compilación paralela (-jN) optimizada
+  * Integración completa con ccache para compilación incremental
+  * Reglas: all, clean, install, dist, uninstall
+  
+  [ Entregable 2: Empaquetado de software ]
+  * Sistema de empaquetado .deb completo (debian/)
+  * Adherencia a FHS (Filesystem Hierarchy Standard)
+  * Integración con debhelper y lintian
+  * GitHub Actions para empaquetado automático en releases
+  * Generación automática de checksums (SHA256, MD5)
+  
+  [ Entregable 3: Proyecto autoconfigurable ]
+  * CMake multiplataforma (Linux + Windows)
+  * Soporte para generador NSIS en Windows
+  * Detección automática de dependencias vendored
+  
+  [ Nuevas características de gameplay ]
+  * Sistema de power-ups: ExtraLife, TimeBonus, Shield, Score
+  * Sprites animados para jugador, enemigos y power-ups
+  * Plataformas compuestas (2-3 bloques)
+  * Barra de vidas del jugador
+  * Pantallas de inicio y game over mejoradas
+  * Background animado en gameplay
+  
+  [ Mejoras técnicas ]
+  * Arquitectura ECS refinada con EnTT
+  * Documentación técnica completa (PACKAGING.md, TESTING.md)
+  * Corrección de bugs en generación de bloques y colisiones
+
+ -- Naoufal Charafat <nc25@alu.ua.es>  Tue, 03 Dec 2025 12:00:00 +0100
+
+trampastruenos (1.0.0-1) noble; urgency=medium
+
+  * Initial release (Closes: #ITP)
+  * Empaquetado inicial para Ubuntu 24.04 (Noble Numbat)
+  * Sistema de estados finitos implementado (LogoState, MainGameState, GameOverState)
+  * Generación procedural de bloques funcional
+  * Sistema de colisiones con física básica
+  * Renderizado 2D con raylib (vendored)
+  * Makefiles con soporte para ccache y compilación paralela
+  * Arquitectura ECS (Entity Component System) con EnTT
+  * Documentación completa: README.md, INSTALL.md, PACKAGING.md
+
+ -- Naoufal Charafat <nc25@alu.ua.es>  Wed, 19 Nov 2025 18:00:00 +0100

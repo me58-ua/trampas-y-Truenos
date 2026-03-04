@@ -1,0 +1,85 @@
+# English translation for Trampas y Truenos
+# Copyright (C) 2026 Naoufal Charafat
+# This file is distributed under the same license as the Trampas y Truenos package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Trampas y Truenos 1.1.0\n"
+"Report-Msgid-Bugs-To: nc25@alu.ua.es\n"
+"POT-Creation-Date: 2026-01-12 10:22-0500\n"
+"PO-Revision-Date: 2026-01-12 07:35:00-0500\n"
+"Last-Translator: Naoufal Charafat <nc25@alu.ua.es>\n"
+"Language-Team: English\n"
+"Language: en_US\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/Systems/UIRenderSystem.hpp:37
+#, c-format
+msgid "Tiempo: %.1f"
+msgstr "Time: %.1f"
+
+#: src/Systems/UIRenderSystem.hpp:60
+#, c-format
+msgid "Puntos: %d"
+msgstr "Score: %d"
+
+#: src/Systems/UIRenderSystem.hpp:204
+#, c-format
+msgid "ESCUDO: %.1fs"
+msgstr "SHIELD: %.1fs"
+
+#: src/States/MenuState.cpp:197
+msgid "INICIAR"
+msgstr "START"
+
+#: src/States/MenuState.cpp:198
+msgid "SALIR"
+msgstr "EXIT"
+
+#: src/States/GameOverState.cpp:89
+#, c-format
+msgid "PUNTAJE FINAL: %d"
+msgstr "FINAL SCORE: %d"
+
+#: src/States/GameOverState.cpp:134
+msgid "¿ JUGAR DE NUEVO ?"
+msgstr "PLAY AGAIN?"
+
+#: src/States/GameOverState.cpp:169
+msgid "SI"
+msgstr "YES"
+
+#: src/States/GameOverState.cpp:174
+msgid "NO"
+msgstr "NO"
+
+#: src/States/MainGameState.cpp:399
+msgid "F1: Debug Info"
+msgstr "F1: Debug Info"
+
+#: src/States/MainGameState.cpp:401
+msgid "F1: Ocultar Debug"
+msgstr "F1: Hide Debug"
+
+#: src/States/MainGameState.cpp:405
+msgid "Mando Conectado"
+msgstr "Gamepad Connected"
+
+#: src/States/MainGameState.cpp:415
+msgid "PAUSA"
+msgstr "PAUSE"
+
+#: src/States/MainGameState.cpp:420
+msgid "Presiona ENTER o START para continuar"
+msgstr "Press ENTER or START to continue"
+
+#: src/States/LogoState.cpp:179
+msgid "PRESIONA CUALQUIER TECLA"
+msgstr "PRESS ANY KEY"
+
+#: src/main.cpp:21
+msgid "Trampas y Truenos"
+msgstr "Traps and Thunder"

@@ -1,0 +1,84 @@
+Trampas y Truenos para Debian
+==============================
+
+Este paquete contiene el videojuego "Trampas y Truenos", un juego de plataformas
+2D desarrollado en C++17 con la biblioteca gráfica raylib y arquitectura ECS
+(Entity Component System) usando EnTT.
+
+Instalación y Ejecución
+------------------------
+
+Después de instalar el paquete, simplemente ejecuta:
+
+    trampastruenos
+
+El juego se instalará en /usr/games/trampastruenos y los assets en
+/usr/share/trampastruenos/. El directorio /usr/games está en el PATH
+por defecto, por lo que puedes ejecutar el juego escribiendo simplemente
+'trampastruenos' desde cualquier terminal.
+
+Dependencias
+------------
+
+El paquete incluye raylib como dependencia vendored (empaquetada junto con el
+juego), por lo que no necesitas instalar libraylib-dev por separado. Esto
+garantiza que el juego funcione con la versión específica de raylib con la que
+fue desarrollado y testeado.
+
+Las dependencias del sistema (librerías compartidas como libGL, libX11, etc.)
+se instalan automáticamente mediante apt.
+
+Controles del Juego
+--------------------
+
+- ESPACIO / FLECHA ARRIBA: Saltar
+- FLECHA IZQUIERDA: Mover a la izquierda
+- FLECHA DERECHA: Mover a la derecha
+- ESC: Salir del juego
+
+Compilación desde Código Fuente
+--------------------------------
+
+Si deseas compilar el juego desde el código fuente en lugar de usar el paquete
+binario, consulta el archivo README.md incluido en:
+
+    /usr/share/doc/trampastruenos/README.md
+
+O visita el repositorio en GitHub:
+
+    https://github.com/Naoufal-Charafat/Trampas-y-Truenos
+
+Reporte de Bugs
+---------------
+
+Si encuentras algún problema con el juego, por favor reporta un issue en:
+
+    https://github.com/Naoufal-Charafat/Trampas-y-Truenos/issues
+
+Incluye la siguiente información:
+- Versión del paquete: dpkg -l | grep trampastruenos
+- Distribución: lsb_release -a
+- Descripción detallada del problema
+- Logs o mensajes de error si están disponibles
+
+Información del Proyecto
+-------------------------
+
+Este juego fue desarrollado como parte del proyecto de la asignatura de
+Desarrollo de Software en la Universidad de Alicante.
+
+Equipo de Desarrollo:
+- Naoufal Charafat (Lead Developer)
+- Maha Essaoudi (Co-Developer)
+- Juan Gutierrez (Game Designer)
+- Sbk8-ua (QA Tester)
+
+Licencia
+--------
+
+Este software se distribuye bajo la licencia MIT. Consulta el archivo copyright
+para más detalles:
+
+    /usr/share/doc/trampastruenos/copyright
+
+ -- Naoufal Charafat <nc25@alu.ua.es>  Tue, 19 Nov 2025 23:00:00 +0100

@@ -1,0 +1,114 @@
+name: Tests Suite
+
+# Estrategia Gitflow:
+# - En push a 'dev': valida que el desarrollo continuo funciona
+# - En push a 'main': valida que la release es estable
+# - En PRs a 'dev' o 'main': valida antes de integrar cambios
+on:
+  push:
+    branches:
+      - dev
+      - main
+  pull_request:
+    branches:
+      - dev
+      - main
+
+jobs:
+  test-linux:
+    name: Tests en Linux
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout código
+      uses: actions/checkout@v4
+    
+    - name: Instalar dependencias
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y \
+          build-essential \
+          cmake \
+          libboost-test-dev \
+          libgl1-mesa-dev \
+          libx11-dev \
+          libxrandr-dev \
+          libxi-dev
+    
+    - name: Configurar CMake
+      run: |
+        mkdir -p build
+        cd build
+        cmake ..
+    
+    - name: Compilar todos los tests
+      run: |
+        cd build
+        cmake --build . -j$(nproc)
+    
+    - name: Ejecutar tests con CTest
+      run: |
+        cd build
+        ctest --output-on-failure --verbose
+    
+    - name: Resultados de tests
+      if: always()
+      run: |
+        cd build
+        echo "=== Resumen de Tests ==="
+        ctest --output-on-failure || true
+
+  test-windows:
+    name: Tests en Windows
+    runs-on: windows-latest
+    
+    steps:
+    - name: Checkout código
+      uses: actions/checkout@v4
+    
+    - name: Configurar MinGW
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: MINGW64
+        update: true
+        install: >-
+          mingw-w64-x86_64-gcc
+          mingw-w64-x86_64-cmake
+          mingw-w64-x86_64-make
+    
+    - name: Instalar Boost 1.76.0 (versión estable sin bug scope_setcolor)
+      shell: msys2 {0}
+      run: |
+        # Boost 1.77+ tiene un bug con scope_setcolor en MinGW
+        # Intentamos varias versiones estables en orden de preferencia
+        pacman -U --noconfirm https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-boost-1.76.0-2-any.pkg.tar.zst 2>/dev/null || \
+        pacman -U --noconfirm https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-boost-1.75.0-1-any.pkg.tar.zst 2>/dev/null || \
+        pacman -U --noconfirm https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-boost-1.74.0-1-any.pkg.tar.zst 2>/dev/null || \
+        (echo "No se pudo instalar versión antigua de Boost, instalando la última" && pacman -S --noconfirm mingw-w64-x86_64-boost)
+    
+    - name: Configurar CMake
+      shell: msys2 {0}
+      run: |
+        mkdir -p build
+        cd build
+        cmake -G "MinGW Makefiles" ..
+    
+    - name: Compilar todos los tests
+      shell: msys2 {0}
+      run: |
+        cd build
+        cmake --build .
+    
+    - name: Ejecutar tests con CTest
+      shell: msys2 {0}
+      run: |
+        cd build
+        ctest --output-on-failure --verbose
+    
+    - name: Resultados de tests
+      if: always()
+      shell: msys2 {0}
+      run: |
+        cd build
+        echo "=== Resumen de Tests ==="
+        ctest --output-on-failure || true

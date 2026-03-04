@@ -1,0 +1,173 @@
+name: Release Packaging
+
+on:
+  release:
+    types: [created]
+  push:
+    tags: ['v*']
+
+jobs:
+  build-and-package:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout código
+      uses: actions/checkout@v4
+    
+    - name: Configurar cache de ccache
+      uses: actions/cache@v3
+      with:
+        path: ~/.ccache
+        key: ${{ runner.os }}-ccache-${{ hashFiles('**/*.cpp', '**/*.hpp') }}
+        restore-keys: |
+          ${{ runner.os }}-ccache-
+    
+    - name: Instalar dependencias del sistema
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y \
+          build-essential \
+          debhelper devscripts \
+          ccache \
+          lintian \
+          libgl1-mesa-dev \
+          libx11-dev \
+          libxrandr-dev \
+          libxi-dev
+    
+    - name: Configurar ccache
+      run: |
+        ccache --version
+        ccache --zero-stats
+        ccache --max-size=1G
+        echo "CCACHE_DIR=$HOME/.ccache" >> $GITHUB_ENV
+        echo "PATH=/usr/lib/ccache:$PATH" >> $GITHUB_ENV
+    
+    - name: Compilar proyecto con ccache
+      run: |
+        make USE_CCACHE=1 clean
+        make USE_CCACHE=1 all -j$(nproc)
+        make debug
+    
+    - name: Mostrar estadísticas de ccache
+      run: |
+        make ccache-info
+    
+    - name: Preparar entorno de empaquetado
+      run: |
+        export DEBEMAIL="noreply@github.com"
+        export DEBFULLNAME="GitHub Actions"
+        echo "DEBEMAIL=noreply@github.com" >> $GITHUB_ENV
+        echo "DEBFULLNAME=GitHub Actions" >> $GITHUB_ENV
+        
+        # Verificar que los archivos debian/ están presentes
+        echo "=== Contenido de debian/ ==="
+        ls -la debian/
+    
+    - name: Generar paquete .deb
+      run: |
+        # Usar la regla dist del Makefile si está disponible
+        if make -n dist >/dev/null 2>&1; then
+          echo "Usando 'make dist' para generar paquete"
+          make dist
+        else
+          echo "Usando 'debuild' directamente"
+          debuild -us -uc -b
+        fi
+    
+    - name: Verificar paquete generado
+      run: |
+        echo "=== Buscando archivos .deb ==="
+        ls -la ../*.deb 2>/dev/null || echo "No .deb en directorio padre"
+        ls -la ./*.deb 2>/dev/null || echo "No .deb en directorio actual"
+        
+        # Buscar en directorio padre (donde make dist genera el paquete)
+        DEB_FILE=$(find .. -maxdepth 1 -name "trampastruenos_*.deb" -type f ! -name "*dbgsym*" | head -1)
+        
+        if [ -n "$DEB_FILE" ]; then
+          echo "Paquete encontrado: $DEB_FILE"
+          echo "DEB_FILE=$DEB_FILE" >> $GITHUB_ENV
+          
+          echo "=== Información del paquete ==="
+          dpkg-deb -I "$DEB_FILE"
+          
+          echo "=== Contenido del paquete ==="
+          dpkg-deb -c "$DEB_FILE"
+          
+          echo "=== Verificación con lintian ==="
+          lintian "$DEB_FILE" || true
+        else
+          echo "ERROR: No se encontró ningún archivo .deb"
+          echo "Contenido del directorio actual:"
+          ls -la
+          echo "Contenido del directorio padre:"
+          ls -la ..
+          exit 1
+        fi
+    
+    - name: Generar checksums
+      run: |
+        if [ -n "$DEB_FILE" ]; then
+          echo "=== Generando checksums para $DEB_FILE ==="
+          sha256sum "$DEB_FILE" > "${DEB_FILE}.sha256"
+          md5sum "$DEB_FILE" > "${DEB_FILE}.md5"
+          
+          echo "SHA256:"
+          cat "${DEB_FILE}.sha256"
+          echo "MD5:"
+          cat "${DEB_FILE}.md5"
+          
+          # Copiar archivos al directorio actual para upload-artifact
+          # (v4 no permite rutas relativas con ..)
+          cp "$DEB_FILE" ./
+          cp "${DEB_FILE}.sha256" ./
+          cp "${DEB_FILE}.md5" ./
+          
+          # Actualizar DEB_FILE para que apunte al directorio actual
+          DEB_BASENAME=$(basename "$DEB_FILE")
+          echo "DEB_BASENAME=$DEB_BASENAME" >> $GITHUB_ENV
+        fi
+    
+    - name: Subir paquete .deb al release
+      if: github.event_name == 'release'
+      uses: actions/upload-release-asset@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        upload_url: ${{ github.event.release.upload_url }}
+        asset_path: ${{ env.DEB_FILE }}
+        asset_name: trampastruenos-${{ github.event.release.tag_name }}-amd64.deb
+        asset_content_type: application/vnd.debian.binary-package
+    
+    - name: Subir checksums SHA256 al release
+      if: github.event_name == 'release'
+      uses: actions/upload-release-asset@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        upload_url: ${{ github.event.release.upload_url }}
+        asset_path: ${{ env.DEB_FILE }}.sha256
+        asset_name: trampastruenos-${{ github.event.release.tag_name }}-amd64.deb.sha256
+        asset_content_type: text/plain
+    
+    - name: Subir checksums MD5 al release
+      if: github.event_name == 'release'
+      uses: actions/upload-release-asset@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        upload_url: ${{ github.event.release.upload_url }}
+        asset_path: ${{ env.DEB_FILE }}.md5
+        asset_name: trampastruenos-${{ github.event.release.tag_name }}-amd64.deb.md5
+        asset_content_type: text/plain
+    
+    - name: Crear artefacto para testing (en push de tags)
+      if: github.event_name == 'push'
+      uses: actions/upload-artifact@v4
+      with:
+        name: trampastruenos-deb-${{ github.ref_name }}
+        path: |
+          ${{ env.DEB_BASENAME }}
+          ${{ env.DEB_BASENAME }}.sha256
+          ${{ env.DEB_BASENAME }}.md5
+        retention-days: 30

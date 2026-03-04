@@ -1,0 +1,227 @@
+README.source para trampastruenos
+==================================
+
+Este documento describe aspectos técnicos del código fuente del paquete
+trampastruenos y cómo construirlo.
+
+Obtención del Código Fuente
+----------------------------
+
+El código fuente completo está disponible en GitHub:
+
+    git clone https://github.com/Naoufal-Charafat/Trampas-y-Truenos.git
+    cd Trampas-y-Truenos
+    git checkout v1.0.0  # O la versión que desees
+
+Dependencias de Construcción
+-----------------------------
+
+Para compilar el paquete desde el código fuente, necesitas:
+
+1. Herramientas de construcción Debian:
+   - debhelper (>= 13)
+   - devscripts
+   - lintian (recomendado para validación)
+
+2. Herramientas de compilación:
+   - g++ (>= 4:7)
+   - make
+   - ccache (opcional, para compilación más rápida)
+
+Instalación de dependencias:
+
+    sudo apt-get install debhelper devscripts lintian g++ make ccache
+
+Dependencias Vendored
+----------------------
+
+Este paquete incluye las siguientes bibliotecas como dependencias vendored:
+
+1. raylib (versión incluida en vendor/lib/libraylib.a)
+   - Biblioteca gráfica 2D
+   - Licencia: Zlib
+   - Razón: libraylib-dev no está disponible en repositorios oficiales de
+     Ubuntu/Debian. La versión vendored garantiza compatibilidad.
+
+2. EnTT (header-only en vendor/include/entt.hpp)
+   - Framework ECS (Entity Component System)
+   - Licencia: MIT
+   - Razón: Versión específica requerida por el proyecto
+
+Las licencias de estas bibliotecas se incluyen en debian/copyright siguiendo
+el formato DEP-5.
+
+Construcción del Paquete
+-------------------------
+
+Desde el directorio raíz del código fuente:
+
+1. Construcción estándar (sin firma):
+   
+   debuild -us -uc -b
+
+   Flags:
+   - -us: No firmar el archivo .dsc (source description)
+   - -uc: No firmar el archivo .changes
+   - -b: Solo construir paquete binario (no fuente)
+
+2. Construcción con firma (para publicación oficial):
+   
+   debuild -sa
+
+   Requiere tener configurada una clave GPG.
+
+3. Construcción manual paso a paso:
+   
+   make clean
+   make all
+   make install DESTDIR=$(pwd)/debian/trampastruenos PREFIX=/usr
+   dpkg-deb --build debian/trampastruenos
+
+El archivo .deb resultante se generará en el directorio padre (..).
+
+Scripts de Construcción Automatizados
+--------------------------------------
+
+El proyecto incluye scripts auxiliares en Scripts/:
+
+- build-package.sh: Construcción automatizada del .deb
+- test-package.sh: Validación con lintian y tests
+- test-in-docker.sh: Testing en entorno Ubuntu 22.04 limpio
+
+Uso:
+
+    ./Scripts/build-package.sh
+
+Sistema de Compilación
+-----------------------
+
+El proyecto usa un Makefile personalizado con las siguientes características:
+
+1. Soporte para DESTDIR: Instalación en directorio de staging para empaquetado
+2. Adherencia a FHS (Filesystem Hierarchy Standard)
+3. Soporte para ccache: Compilación incremental más rápida
+4. Compilación paralela: make -j$(nproc)
+5. Variables configurables: PREFIX, DESTDIR, APP_NAME
+
+Ejemplo de instalación en staging:
+
+    make install DESTDIR=/tmp/staging PREFIX=/usr APP_NAME=trampastruenos
+
+Variables de Entorno Recomendadas
+----------------------------------
+
+Para construcción de paquetes Debian, configura:
+
+    export DEBEMAIL="tu-email@ejemplo.com"
+    export DEBFULLNAME="Tu Nombre Completo"
+
+Estas variables son usadas por herramientas como dch (debchange) para editar
+el changelog.
+
+Validación del Paquete
+-----------------------
+
+Después de construir el paquete, valídalo con lintian:
+
+    lintian -i -I ../trampastruenos_*.deb
+
+Lintian verificará:
+- Cumplimiento de políticas Debian
+- Adherencia a FHS
+- Metadatos del paquete
+- Dependencias declaradas
+- Permisos de archivos
+
+Estructura del Código Fuente
+-----------------------------
+
+src/
+├── main.cpp                  # Punto de entrada
+├── Core/                     # Núcleo del juego
+│   ├── StateMachine.*        # Máquina de estados
+│   └── EntityManager.hpp     # Gestión de entidades ECS
+├── States/                   # Estados del juego
+│   ├── LogoState.hpp         # Pantalla inicial
+│   ├── MainGameState.*       # Juego principal
+│   └── GameOverState.*       # Pantalla de game over
+├── Components/               # Componentes ECS
+│   ├── Transform.hpp
+│   ├── Physics.hpp
+│   ├── Rendering.hpp
+│   └── Collision.hpp
+└── Systems/                  # Sistemas ECS
+    ├── RenderSystem.hpp
+    ├── PhysicsSystem.hpp
+    ├── CollisionSystem.hpp
+    └── InputSystem.hpp
+
+vendor/
+├── include/                  # Headers de bibliotecas vendored
+│   ├── raylib.h
+│   ├── raymath.h
+│   ├── rlgl.h
+│   └── entt.hpp
+└── lib/
+    └── libraylib.a           # Biblioteca estática de raylib
+
+debian/
+├── control                   # Metadatos del paquete
+├── rules                     # Reglas de construcción (debhelper)
+├── changelog                 # Historial de versiones
+├── copyright                 # Licencias (DEP-5)
+├── compat                    # Nivel de debhelper (13)
+└── source/
+    └── format                # Formato del paquete (3.0 native)
+
+Debugging de Problemas de Construcción
+---------------------------------------
+
+Si encuentras problemas durante la construcción:
+
+1. Verifica dependencias:
+   
+   dpkg-checkbuilddeps
+
+2. Limpia artefactos anteriores:
+   
+   make clean
+   rm -rf debian/trampastruenos debian/.debhelper
+
+3. Construye con verbose:
+   
+   DH_VERBOSE=1 debuild -us -uc -b
+
+4. Revisa logs de construcción en debian/trampastruenos/
+
+Testing en Entorno Limpio
+--------------------------
+
+Para asegurar que el paquete funciona en sistemas limpios:
+
+1. Usar Docker:
+   
+   ./Scripts/test-in-docker.sh
+
+2. Usar VM:
+   
+   - Crea una VM con Ubuntu 22.04 mínimo
+   - Instala solo: sudo apt update
+   - Instala el .deb: sudo apt install ./trampastruenos_*.deb
+   - Ejecuta: trampastruenos
+
+Esto detectará dependencias faltantes que podrían estar presentes en tu sistema
+de desarrollo pero no declaradas en debian/control.
+
+Información Adicional
+----------------------
+
+Para más información sobre el desarrollo del juego, consulta:
+
+- README.md: Documentación general del proyecto
+- PACKAGING.md: Detalles técnicos del empaquetado
+- INSTALL.md: Guía de instalación completa
+
+O visita: https://github.com/Naoufal-Charafat/Trampas-y-Truenos
+
+ -- Naoufal Charafat <nc25@alu.ua.es>  Tue, 19 Nov 2025 23:00:00 +0100

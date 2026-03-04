@@ -1,0 +1,93 @@
+# Prerequisites
+*.d
+
+# Compiled Object files
+*.slo
+*.lo
+*.o
+*.obj
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Linker files
+*.ilk
+
+# Debugger Files
+*.pdb
+
+# Compiled Dynamic libraries
+*.so
+*.dylib
+*.dll
+
+# Fortran module files
+*.mod
+*.smod
+
+# Compiled Static libraries
+*.lai
+*.la
+
+*.lib
+
+# Executables
+*.exe
+*.out
+*.app
+
+# debug information files
+*.dwo
+
+game
+media/climber.gif
+
+#ejecutables
+test_entt
+test_system
+test_block_spawn
+test_enemy_spawn
+tyt
+
+
+# objetos de compilacion
+obj
+
+# Directorio de compilación CMake (generado automáticamente)
+build/
+# Directorio de compilación emscripten (generado automáticamente)
+build_web/
+
+# Archivos generados por scripts de pruebas
+parallel_compilation_results.txt
+compilation_times_table.md
+ccache_performance_results.txt
+ccache_performance_table.md
+
+
+.cache
+
+# Artefactos de construcción de paquetes Debian
+debian/trampastruenos/
+debian/.debhelper/
+debian/files
+debian/*.substvars
+.vscode
+.serena
+debian/*.log
+debian/debhelper-build-stamp
+*.deb
+*.ddeb
+*.dsc
+*.changes
+*.buildinfo
+*.tar.xz
+*.tar.gz
+
+
+# .github
+.github/backup
+.github/chatmodes
+.github/instructions
+

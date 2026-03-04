@@ -1,0 +1,31 @@
+Source: trampastruenos
+Section: games
+Priority: optional
+Maintainer: Naoufal Charafat <nc25@alu.ua.es>
+Build-Depends: debhelper-compat (= 13),
+               g++ (>= 4:7),
+               make
+Standards-Version: 4.6.2
+Homepage: https://github.com/Naoufal-Charafat/Trampas-y-Truenos
+Vcs-Git: https://github.com/Naoufal-Charafat/Trampas-y-Truenos.git
+Vcs-Browser: https://github.com/Naoufal-Charafat/Trampas-y-Truenos
+
+Package: trampastruenos
+Architecture: amd64
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Trampas y Truenos - Videojuego 2D de plataformas
+ Un videojuego 2D de plataformas desarrollado en C++17 con raylib.
+ Incluye generación procedural de bloques, sistema de estados finitos,
+ y mecánicas de juego desafiantes.
+ .
+ Características principales:
+  - Generación procedural de niveles
+  - Sistema de estados finitos (FSM)
+  - Física y colisiones realistas
+  - Gráficos 2D con raylib
+ .
+ Nota técnica: raylib está incluido estáticamente (vendored dependency)
+ para garantizar compatibilidad en Ubuntu 22.04+.
+ .
+ Nota técnica: raylib está incluido estáticamente con el juego,
+ no requiere instalación separada.
